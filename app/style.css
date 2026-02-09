@@ -1,0 +1,668 @@
+:root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface-2: #222240;
+    --border: #2d2d50;
+    --text: #e0e0f0;
+    --text-muted: #8888aa;
+    --primary: #6c63ff;
+    --primary-hover: #5a52e0;
+    --success: #4caf50;
+    --danger: #ef5350;
+    --accent: #00bcd4;
+    --level-1: #4caf50;
+    --level-2: #ff9800;
+    --level-3: #f44336;
+    --page-bg: #ffffff;
+    --page-text: #1a1a1a;
+    --radius: 8px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.nav-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.nav-right {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-nav {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 14px;
+}
+
+.btn-nav:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.btn-nav.active {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    background: var(--border);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #43a047;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #e53935;
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+}
+
+/* Document View */
+.document {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 16px 80px;
+}
+
+.page {
+    background: var(--page-bg);
+    color: var(--page-text);
+    padding: 40px 50px;
+    margin-bottom: 32px;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    min-height: 297mm;
+    position: relative;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #888;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 8px;
+    margin-bottom: 24px;
+}
+
+.page h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+}
+
+.page h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #333;
+    margin: 20px 0 12px;
+}
+
+.page p {
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+.cover-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 250mm;
+    text-align: center;
+}
+
+.cover-page h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+}
+
+.cover-name {
+    font-size: 1.5rem;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.cover-date {
+    font-size: 1rem;
+    color: #888;
+}
+
+.persona-photo {
+    float: right;
+    max-width: 150px;
+    border-radius: var(--radius);
+    margin: 0 0 16px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.placeholder {
+    color: #aaa;
+    font-style: italic;
+}
+
+/* Competence Table */
+.competence-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.85rem;
+}
+
+.competence-table th,
+.competence-table td {
+    border: 1px solid #ddd;
+    padding: 8px 6px;
+    text-align: center;
+}
+
+.competence-table th {
+    background: #f5f5f5;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.competence-table .row-label {
+    text-align: left;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.level-0 { background: #fafafa; }
+.level-1 { background: #c8e6c9; color: #2e7d32; font-weight: 700; }
+.level-2 { background: #ffe0b2; color: #e65100; font-weight: 700; }
+.level-3 { background: #ffcdd2; color: #c62828; font-weight: 700; }
+
+.level-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 20px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+/* KPI Table */
+.kpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.85rem;
+}
+
+.kpi-table th,
+.kpi-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.kpi-table th {
+    background: #f5f5f5;
+    font-weight: 600;
+}
+
+.kpi-table a {
+    color: var(--primary);
+    word-break: break-all;
+    font-size: 0.8rem;
+}
+
+.rating-cell {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    width: 60px;
+}
+
+.kpi-section-header td {
+    background: #f0f0f0;
+    font-size: 0.9rem;
+}
+
+/* Edit Page */
+.edit-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 16px 80px;
+}
+
+.edit-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.edit-section h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.edit-section h3 {
+    font-size: 1.05rem;
+    color: var(--text);
+    margin: 16px 0 8px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="file"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.flex-1 { flex: 1; }
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.form-actions-inline {
+    margin: 12px 0;
+}
+
+.save-section {
+    position: sticky;
+    bottom: 16px;
+    z-index: 10;
+    background: var(--surface);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+}
+
+/* Edit competence table */
+.edit-competence-table select {
+    width: 50px;
+    padding: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* KPI Entry in edit */
+.kpi-entry {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.kpi-entry-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.checkbox-label {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto;
+}
+
+.kpi-entry-header .remove-kpi {
+    margin-left: auto;
+}
+
+/* Versions Page */
+.versions-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+
+.versions-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+    color: var(--primary);
+}
+
+.version-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.version-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s;
+}
+
+.version-card:hover {
+    border-color: var(--primary);
+}
+
+.version-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.version-card-header h3 {
+    font-size: 1.1rem;
+    color: var(--text);
+}
+
+.version-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.version-notes {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.version-card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.version-viewer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+}
+
+.version-viewer-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.version-viewer-header h2 {
+    font-size: 1.3rem;
+    color: var(--primary);
+}
+
+.version-viewer-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+
+.version-content {
+    color: var(--text);
+}
+
+.version-content h3 {
+    font-size: 1.15rem;
+    color: var(--primary);
+    margin: 24px 0 12px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.version-content h4 {
+    font-size: 1rem;
+    color: var(--text);
+    margin: 12px 0 8px;
+}
+
+.version-content p {
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.version-content .competence-table {
+    margin: 12px 0;
+}
+
+.version-content .competence-table th,
+.version-content .competence-table td {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.version-content .competence-table th {
+    background: var(--surface-2);
+}
+
+.version-content .kpi-table th,
+.version-content .kpi-table td {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.version-content .kpi-table th {
+    background: var(--surface-2);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state a {
+    color: var(--primary);
+}
+
+.alert {
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+.alert-success {
+    background: rgba(76, 175, 80, 0.15);
+    border: 1px solid var(--success);
+    color: var(--success);
+}
+
+/* Print styles */
+@media print {
+    .page {
+        color: black;
+        font-size: 11pt;
+    }
+
+    .page h2 {
+        font-size: 16pt;
+        color: black;
+        border-bottom-color: #333;
+    }
+
+    .page h3 {
+        font-size: 13pt;
+    }
+
+    .competence-table,
+    .kpi-table {
+        font-size: 9pt;
+    }
+
+    .level-1 { background: #c8e6c9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .level-2 { background: #ffe0b2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .level-3 { background: #ffcdd2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media (max-width: 768px) {
+    .top-bar {
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 16px;
+    }
+
+    .nav-right {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .page {
+        padding: 24px 20px;
+        min-height: auto;
+    }
+
+    .form-row {
+        flex-direction: column;
+    }
+
+    .edit-competence-table {
+        font-size: 0.75rem;
+    }
+
+    .edit-competence-table select {
+        width: 40px;
+    }
+}
