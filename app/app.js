@@ -1,8 +1,70 @@
+const richEditors = new Map();
+
 document.addEventListener('DOMContentLoaded', () => {
+    initRichEditors();
     initKpiButtons();
-    initProfileVersionButton();
+    initCompetenceCells();
     initSaveNotification();
+    initFormSubmit();
+    initTabs();
 });
+
+function initRichEditors() {
+    document.querySelectorAll('textarea.rich-field').forEach(initEditorOn);
+}
+
+function initEditorOn(textarea) {
+    if (textarea.dataset.quillInit) return;
+    textarea.dataset.quillInit = '1';
+
+    const minimal = textarea.classList.contains('rich-field-minimal');
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'quill-wrapper';
+    textarea.parentNode.insertBefore(wrapper, textarea);
+    textarea.style.display = 'none';
+
+    const editorDiv = document.createElement('div');
+    wrapper.appendChild(editorDiv);
+
+    const toolbar = minimal
+        ? [
+            ['bold', 'italic', 'underline'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'clean']
+          ]
+        : [
+            [{ header: [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'image', 'blockquote'],
+            ['clean']
+          ];
+
+    const quill = new Quill(editorDiv, {
+        theme: 'snow',
+        placeholder: textarea.placeholder || '',
+        modules: { toolbar }
+    });
+
+    const stored = textarea.value.trim();
+    if (stored) {
+        if (stored.includes('<') && stored.includes('>')) {
+            quill.clipboard.dangerouslyPasteHTML(stored);
+        } else {
+            quill.setText(stored);
+        }
+    }
+
+    richEditors.set(textarea, quill);
+}
+
+function syncRichEditors() {
+    richEditors.forEach((quill, textarea) => {
+        const html = quill.root.innerHTML;
+        textarea.value = (html === '<p><br></p>' || html === '<p></p>') ? '' : html;
+    });
+}
 
 function initKpiButtons() {
     const container = document.getElementById('kpiContainer');
@@ -14,6 +76,7 @@ function initKpiButtons() {
         const idx = entries.length;
         const entry = createKpiEntry(idx);
         container.appendChild(entry);
+        entry.querySelectorAll('textarea.rich-field').forEach(initEditorOn);
         renumberKpis();
     });
 
@@ -49,11 +112,11 @@ function createKpiEntry(idx) {
         </div>
         <div class="form-group">
             <label>KPI Description</label>
-            <textarea name="kpi[${idx}][kpi_description]" rows="3" placeholder="Describe the KPI..."></textarea>
+            <textarea name="kpi[${idx}][kpi_description]" class="rich-field rich-field-minimal" rows="3" placeholder="Describe the KPI..."></textarea>
         </div>
         <div class="form-group">
             <label>Proof / Assignments</label>
-            <textarea name="kpi[${idx}][proof_text]" rows="3" placeholder="Describe proof..."></textarea>
+            <textarea name="kpi[${idx}][proof_text]" class="rich-field rich-field-minimal" rows="3" placeholder="Describe proof..."></textarea>
         </div>
         <div class="form-group">
             <label>Proof Links (one per line)</label>
@@ -72,26 +135,6 @@ function renumberKpis() {
         entry.querySelectorAll('[name]').forEach(el => {
             el.name = el.name.replace(/kpi\[\d+\]/, `kpi[${idx}]`);
         });
-    });
-}
-
-function initProfileVersionButton() {
-    const btn = document.getElementById('addProfileVersion');
-    const container = document.getElementById('newProfileContainer');
-    if (!btn || !container) return;
-
-    btn.addEventListener('click', () => {
-        if (container.querySelector('.new-profile-input')) return;
-
-        const div = document.createElement('div');
-        div.className = 'new-profile-input form-group';
-        div.style.marginTop = '12px';
-        div.innerHTML = `
-            <label>New Profile Version Name</label>
-            <input type="text" name="new_profile_version" placeholder="e.g. Intended Development V2 (Sprint 3)" autofocus>
-        `;
-        container.appendChild(div);
-        div.querySelector('input').focus();
     });
 }
 
@@ -120,4 +163,96 @@ function initSaveNotification() {
         url.searchParams.delete('version');
         history.replaceState(null, '', url);
     }
+}
+
+function initFormSubmit() {
+    const form = document.getElementById('editForm');
+    if (!form) return;
+
+    function doSubmit(overwrite) {
+        syncRichEditors();
+
+        const saveBtn = form.querySelector('button[type="submit"]');
+        if (saveBtn) saveBtn.disabled = true;
+
+        const formData = new FormData(form);
+        if (overwrite) formData.set('overwrite', '1');
+
+        fetch('save.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (saveBtn) saveBtn.disabled = false;
+
+            if (data.ok) {
+                window.location.href = 'edit.php?saved=1';
+            } else if (data.exists) {
+                if (confirm('Version "' + data.label + '" already exists. Overwrite it?')) {
+                    doSubmit(true);
+                }
+            } else {
+                alert('Save failed: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(function(err) {
+            if (saveBtn) saveBtn.disabled = false;
+            alert('Save failed: ' + err.message);
+        });
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        doSubmit(false);
+    });
+}
+
+function initCompetenceCells() {
+    function applyLevel(select) {
+        var cell = select.closest('.competence-edit-cell');
+        if (!cell) return;
+        cell.classList.remove('level-0', 'level-1', 'level-2', 'level-3');
+        var val = parseInt(select.value, 10);
+        if (val > 0) cell.classList.add('level-' + val);
+    }
+
+    document.querySelectorAll('.competence-edit-cell .level-select').forEach(function(sel) {
+        applyLevel(sel);
+        sel.addEventListener('change', function() { applyLevel(sel); });
+    });
+}
+
+function initTabs() {    const buttons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+    if (!buttons.length) return;
+
+    var saved = localStorage.getItem('edit_active_tab');
+    if (saved) {
+        var found = false;
+        buttons.forEach(function(btn) {
+            if (btn.dataset.tab === saved) found = true;
+        });
+        if (found) {
+            buttons.forEach(function(btn) { btn.classList.toggle('active', btn.dataset.tab === saved); });
+            panels.forEach(function(p) { p.classList.toggle('active', p.dataset.tab === saved); });
+        }
+    }
+
+    buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var tab = btn.dataset.tab;
+            buttons.forEach(function(b) { b.classList.toggle('active', b.dataset.tab === tab); });
+            panels.forEach(function(p) { p.classList.toggle('active', p.dataset.tab === tab); });
+            localStorage.setItem('edit_active_tab', tab);
+
+            var activePanel = document.querySelector('.tab-panel.active');
+            if (activePanel) {
+                activePanel.querySelectorAll('textarea.rich-field').forEach(function(ta) {
+                    if (!ta.dataset.quillInit) initEditorOn(ta);
+                });
+                if (tab === 'competence') initCompetenceCells();
+            }
+        });
+    });
 }

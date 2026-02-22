@@ -16,9 +16,75 @@ function getDb() {
 
     if ($isNew) {
         initSchema($db);
+    } else {
+        migrateSchema($db);
     }
 
     return $db;
+}
+
+function migrateSchema($db) {
+    $cols = [];
+    foreach ($db->query('PRAGMA table_info(competence_profile)') as $r) {
+        $cols[] = $r['name'];
+    }
+    $add = [
+        'analysing_count'  => 'INTEGER DEFAULT 0',
+        'advising_count'   => 'INTEGER DEFAULT 0',
+        'designing_count'  => 'INTEGER DEFAULT 0',
+        'realising_count'  => 'INTEGER DEFAULT 0',
+        'managing_count'   => 'INTEGER DEFAULT 0',
+        'is_special'       => 'INTEGER DEFAULT 0',
+    ];
+    foreach ($add as $col => $def) {
+        if (!in_array($col, $cols)) {
+            $db->exec("ALTER TABLE competence_profile ADD COLUMN $col $def");
+        }
+    }
+
+    $checkStmt = $db->prepare('SELECT COUNT(*) as cnt FROM competence_profile WHERE document_id = ? AND version_label = ? AND row_name = ? AND is_special = 1');
+    $addSpecial = $db->prepare('INSERT INTO competence_profile (document_id, version_label, row_name, is_special) VALUES (?, ?, ?, 1)');
+
+    $versionsStmt = $db->query('SELECT DISTINCT document_id, version_label FROM competence_profile');
+    foreach ($versionsStmt->fetchAll() as $v) {
+        foreach (['Professional Standard', 'Personal Leadership'] as $name) {
+            $checkStmt->execute([$v['document_id'], $v['version_label'], $name]);
+            if ($checkStmt->fetch()['cnt'] == 0) {
+                $addSpecial->execute([$v['document_id'], $v['version_label'], $name]);
+            }
+        }
+    }
+
+    $subjects = ['User interaction', 'Business processes', 'Software', 'Hardware', 'Infrastructure'];
+    foreach ($db->query('SELECT id FROM documents')->fetchAll() as $doc) {
+        $checkMeta = $db->prepare("SELECT COUNT(*) as cnt FROM document_meta WHERE document_id = ? AND meta_key = 'document_version'");
+        $checkMeta->execute([$doc['id']]);
+        if ($checkMeta->fetch()['cnt'] == 0) {
+            $db->prepare("INSERT INTO document_meta (document_id, meta_key, meta_value) VALUES (?, 'document_version', '')")->execute([$doc['id']]);
+        }
+    }
+
+    $verCols = [];
+    foreach ($db->query('PRAGMA table_info(versions)') as $r) {
+        $verCols[] = $r['name'];
+    }
+    if (!in_array('version_label', $verCols)) {
+        $db->exec('ALTER TABLE versions ADD COLUMN version_label TEXT DEFAULT ""');
+    }
+
+    $checkVer = $db->prepare('SELECT COUNT(*) as cnt FROM competence_profile WHERE document_id = ? AND version_label = ?');
+    $addRow    = $db->prepare('INSERT INTO competence_profile (document_id, version_label, row_name, is_special) VALUES (?, ?, ?, 0)');
+    foreach ($db->query('SELECT id FROM documents')->fetchAll() as $doc) {
+        $checkVer->execute([$doc['id'], 'Final Development']);
+        if ($checkVer->fetch()['cnt'] == 0) {
+            foreach ($subjects as $row) {
+                $addRow->execute([$doc['id'], 'Final Development', $row]);
+            }
+            foreach (['Professional Standard', 'Personal Leadership'] as $name) {
+                $addSpecial->execute([$doc['id'], 'Final Development', $name]);
+            }
+        }
+    }
 }
 
 function initSchema($db) {
@@ -53,15 +119,19 @@ function initSchema($db) {
         CREATE TABLE IF NOT EXISTS competence_profile (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             document_id INTEGER NOT NULL,
-            version_label TEXT NOT NULL DEFAULT "Current",
+            version_label TEXT NOT NULL DEFAULT "Current Profile",
             row_name TEXT NOT NULL,
             analysing INTEGER DEFAULT 0,
+            analysing_count INTEGER DEFAULT 0,
             advising INTEGER DEFAULT 0,
+            advising_count INTEGER DEFAULT 0,
             designing INTEGER DEFAULT 0,
+            designing_count INTEGER DEFAULT 0,
             realising INTEGER DEFAULT 0,
+            realising_count INTEGER DEFAULT 0,
             managing INTEGER DEFAULT 0,
-            professional_standard INTEGER DEFAULT 0,
-            personal_leadership INTEGER DEFAULT 0,
+            managing_count INTEGER DEFAULT 0,
+            is_special INTEGER DEFAULT 0,
             FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
         )
     ');
@@ -129,6 +199,7 @@ function getOrCreateDocument($db) {
         ['student_name', ''],
         ['student_photo', ''],
         ['document_date', date('d-m-Y')],
+        ['document_version', ''],
     ];
     $stmt = $db->prepare('INSERT INTO document_meta (document_id, meta_key, meta_value) VALUES (?, ?, ?)');
     foreach ($meta as $m) {
@@ -136,12 +207,15 @@ function getOrCreateDocument($db) {
     }
 
     $rows = ['User interaction', 'Business processes', 'Software', 'Hardware', 'Infrastructure'];
-    $profiles = ['Current', 'Intended Development V1'];
-    $stmt = $db->prepare('INSERT INTO competence_profile (document_id, version_label, row_name) VALUES (?, ?, ?)');
+    $profiles = ['Current Profile', 'Intended Development', 'Final Development'];
+    $stmtRow = $db->prepare('INSERT INTO competence_profile (document_id, version_label, row_name, is_special) VALUES (?, ?, ?, 0)');
+    $stmtSpecial = $db->prepare('INSERT INTO competence_profile (document_id, version_label, row_name, is_special) VALUES (?, ?, ?, 1)');
     foreach ($profiles as $ver) {
         foreach ($rows as $row) {
-            $stmt->execute([$docId, $ver, $row]);
+            $stmtRow->execute([$docId, $ver, $row]);
         }
+        $stmtSpecial->execute([$docId, $ver, 'Professional Standard']);
+        $stmtSpecial->execute([$docId, $ver, 'Personal Leadership']);
     }
 
     $stmt = $db->prepare('INSERT INTO sprint_retrospectives (document_id, sprint_number, content) VALUES (?, ?, "")');
@@ -204,7 +278,7 @@ function getSprints($db, $docId) {
 
 function getVersions($db, $docId) {
     $versions = [];
-    $stmt = $db->prepare('SELECT id, version_number, notes, created_at FROM versions WHERE document_id = ? ORDER BY version_number DESC');
+    $stmt = $db->prepare('SELECT id, version_number, version_label, notes, created_at FROM versions WHERE document_id = ? ORDER BY id DESC');
     $stmt->execute([$docId]);
     while ($row = $stmt->fetch()) {
         $versions[] = $row;

@@ -1,3 +1,52 @@
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-MediumItalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-BoldItalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Climate Crisis';
+    src: url('fonts/ClimateCrisis-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
 :root {
     --bg: #0f0f1a;
     --surface: #1a1a2e;
@@ -25,7 +74,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Montserrat', sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.6;
@@ -177,6 +226,28 @@ body {
     line-height: 1.7;
 }
 
+.page ul, .page ol {
+    padding-left: 1.5em;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+.page li {
+    margin-bottom: 4px;
+}
+
+.page blockquote {
+    border-left: 3px solid var(--primary);
+    padding-left: 14px;
+    color: #666;
+    margin: 12px 0;
+    font-style: italic;
+}
+
+.page strong { font-weight: 700; }
+.page em { font-style: italic; }
+
 .cover-page {
     display: flex;
     flex-direction: column;
@@ -187,7 +258,8 @@ body {
 }
 
 .cover-page h1 {
-    font-size: 2.5rem;
+    font-family: "Climate Crisis", sans-serif;
+    font-size: 4rem;
     font-weight: 700;
     color: var(--primary);
     margin-bottom: 16px;
@@ -205,11 +277,9 @@ body {
 }
 
 .persona-photo {
-    float: right;
-    max-width: 150px;
+    max-width: 100%;
     border-radius: var(--radius);
-    margin: 0 0 16px 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 16px;
 }
 
 .placeholder {
@@ -296,6 +366,16 @@ body {
     font-size: 0.8rem;
 }
 
+.kpi-table td p:last-child {
+    margin-bottom: 0;
+}
+
+.kpi-table td ul,
+.kpi-table td ol {
+    padding-left: 1.2em;
+    margin-bottom: 4px;
+}
+
 .rating-cell {
     text-align: center;
     font-weight: 700;
@@ -310,26 +390,180 @@ body {
 
 /* Edit Page */
 .edit-container {
-    max-width: 900px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 32px 16px 80px;
+    padding: 24px 24px 80px;
+}
+
+.edit-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 8px 0;
+}
+
+.tab-btn {
+    padding: 10px 18px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.tab-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+.sprint-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.sprint-grid .form-group {
+    margin-bottom: 0;
+}
+
+/* Quill rich text editor – dark theme */
+.quill-wrapper {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+        min-height: 500px;
+}
+
+.quill-wrapper .ql-toolbar {
+    background: var(--surface-2);
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+}
+
+.quill-wrapper .ql-toolbar .ql-stroke {
+    stroke: var(--text-muted);
+}
+
+.quill-wrapper .ql-toolbar .ql-fill {
+    fill: var(--text-muted);
+}
+
+.quill-wrapper .ql-toolbar .ql-picker-label {
+    color: var(--text-muted);
+}
+
+.quill-wrapper .ql-toolbar button:hover .ql-stroke,
+.quill-wrapper .ql-toolbar button.ql-active .ql-stroke {
+    stroke: var(--primary);
+}
+
+.quill-wrapper .ql-toolbar button:hover .ql-fill,
+.quill-wrapper .ql-toolbar button.ql-active .ql-fill {
+    fill: var(--primary);
+}
+
+.quill-wrapper .ql-toolbar button:hover .ql-picker-label,
+.quill-wrapper .ql-toolbar .ql-picker-label:hover,
+.quill-wrapper .ql-toolbar .ql-picker-label.ql-active {
+    color: var(--primary);
+}
+
+.quill-wrapper .ql-toolbar .ql-picker-options {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.quill-wrapper .ql-toolbar .ql-picker-item:hover {
+    color: var(--primary);
+}
+
+.quill-wrapper .ql-container {
+    border: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: var(--bg);
+}
+
+.quill-wrapper .ql-editor {
+    color: var(--text);
+    min-height: 120px;
+    line-height: 1.6;
+    padding: 10px 12px;
+}
+
+.quill-wrapper .ql-editor.ql-blank::before {
+    color: var(--text-muted);
+    font-style: normal;
+    left: 12px;
+}
+
+.quill-wrapper .ql-editor h1,
+.quill-wrapper .ql-editor h2,
+.quill-wrapper .ql-editor h3 {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.quill-wrapper .ql-editor a {
+    color: var(--primary);
+}
+
+.quill-wrapper .ql-editor blockquote {
+    border-left: 3px solid var(--border);
+    padding-left: 12px;
+    color: var(--text-muted);
+}
+
+.quill-wrapper .ql-editor ol,
+.quill-wrapper .ql-editor ul {
+    padding-left: 1.5em;
+}
+
+/* Quill tooltip (link/image) */
+.ql-tooltip {
+    background: var(--surface-2) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+}
+
+/* editor-split / preview pane styles are removed */
+.editor-split,
+.editor-form-pane,
+.editor-preview-pane,
+.preview-toolbar,
+.preview-title {
+    all: unset;
+}
+
+#editForm {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--surface);
 }
 
 .edit-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
     padding: 24px;
     margin-bottom: 24px;
-}
-
-.edit-section h2 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--primary);
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
 }
 
 .edit-section h3 {
@@ -401,11 +635,18 @@ body {
 }
 
 .save-section {
-    position: sticky;
-    bottom: 16px;
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 16px;
+    padding: 16px;
     z-index: 10;
     background: var(--surface);
     box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
 }
 
 /* Edit competence table */
@@ -418,6 +659,45 @@ body {
     color: var(--text);
     font-size: 0.8rem;
     text-align: center;
+}
+
+.competence-edit-cell {
+    padding: 4px !important;
+    vertical-align: middle;
+}
+
+.competence-edit-cell .level-select {
+    display: block;
+    width: 48px;
+    margin: 0 auto 3px;
+}
+
+.competence-edit-cell .count-input {
+    display: block;
+    width: 48px;
+    margin: 0 auto;
+    padding: 3px 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.competence-edit-cell .count-input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.competence-edit-cell.level-1 .level-select { background: #c8e6c9; color: #2e7d32; border-color: #a5d6a7; }
+.competence-edit-cell.level-2 .level-select { background: #ffe0b2; color: #e65100; border-color: #ffcc80; }
+.competence-edit-cell.level-3 .level-select { background: #ffcdd2; color: #c62828; border-color: #ef9a9a; }
+
+.special-spanning-cell {
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 700;
 }
 
 /* KPI Entry in edit */
@@ -612,19 +892,76 @@ body {
 
 /* Print styles */
 @media print {
+
+    .level-0, .level-1, .level-2, .level-3,
+    .legend-box,
+    .competence-table th, .kpi-table th,
+    .kpi-section-header td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    @page {
+        margin: 0;
+    }
+
+    html, body {
+        background: white !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .top-bar,
+    .export-controls {
+        display: none !important;
+        backdrop-filter: none !important;
+        filter: none !important;
+        box-shadow: none !important;
+    }
+
+    .document {
+        padding: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+
     .page {
-        color: black;
-        font-size: 11pt;
+        break-after: page;
+        page-break-after: always;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 6mm !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        position: static !important;
+    }
+
+    .page:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .page-header {
+        font-size: 8pt;
     }
 
     .page h2 {
         font-size: 16pt;
-        color: black;
-        border-bottom-color: #333;
     }
 
     .page h3 {
-        font-size: 13pt;
+        font-size: 12pt;
+    }
+
+    .page p {
+        font-size: 10pt;
+    }
+
+    .page ul, .page ol {
+        padding-left: 1.5em;
+        font-size: 10pt;
     }
 
     .competence-table,
@@ -632,9 +969,44 @@ body {
         font-size: 9pt;
     }
 
-    .level-1 { background: #c8e6c9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .level-2 { background: #ffe0b2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .level-3 { background: #ffcdd2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .competence-table th,
+    .kpi-table th {
+        background: #f5f5f5 !important;
+    }
+
+    .competence-table td,
+    .kpi-table td {
+        border-color: #ddd !important;
+    }
+
+    .level-0 { background: #fafafa !important; }
+    .level-1 { background: #c8e6c9 !important; color: #2e7d32 !important; }
+    .level-2 { background: #ffe0b2 !important; color: #e65100 !important; }
+    .level-3 { background: #ffcdd2 !important; color: #c62828 !important; }
+
+    .legend-box.level-1 { background: #c8e6c9 !important; }
+    .legend-box.level-2 { background: #ffe0b2 !important; }
+    .legend-box.level-3 { background: #ffcdd2 !important; }
+
+    .kpi-section-header td {
+        background: #f0f0f0 !important;
+    }
+
+    .kpi-table a {
+        color: #6c63ff !important;
+    }
+}
+
+@media (max-width: 1100px) {
+    .edit-tabs {
+        gap: 2px;
+        padding: 6px 6px 0;
+    }
+
+    .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
 }
 
 @media (max-width: 768px) {

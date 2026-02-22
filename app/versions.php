@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/includes/helpers.php';
 
 $db = getDb();
 $docId = getOrCreateDocument($db);
 $versions = getVersions($db, $docId);
 $meta = getMeta($db, $docId);
 $studentName = isset($meta['student_name']) ? $meta['student_name'] : 'Your Name';
+$activePage = 'versions';
 
 $viewVersion = null;
 if (isset($_GET['view'])) {
@@ -60,15 +62,6 @@ if (isset($_GET['restore'])) {
     }
 }
 
-function nl2p_version($text) {
-    if (trim($text) === '') return '<em>Empty</em>';
-    $paragraphs = preg_split('/\n{2,}/', trim($text));
-    $html = '';
-    foreach ($paragraphs as $p) {
-        $html .= '<p>' . nl2br(htmlspecialchars(trim($p))) . '</p>';
-    }
-    return $html;
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -79,17 +72,7 @@ function nl2p_version($text) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="top-bar">
-        <div class="nav-left">
-            <h1 class="nav-title">Competence Document</h1>
-        </div>
-        <div class="nav-right">
-            <a href="index.php" class="btn btn-nav">View</a>
-            <a href="edit.php" class="btn btn-nav">Edit</a>
-            <a href="versions.php" class="btn btn-nav active">Versions (<?= count($versions) ?>)</a>
-            <a href="export.php" class="btn btn-nav">Export PDF</a>
-        </div>
-    </nav>
+    <?php include __DIR__ . '/includes/navbar.php'; ?>
 
     <main class="versions-container">
         <?php if (isset($_GET['restored'])): ?>
@@ -99,7 +82,7 @@ function nl2p_version($text) {
         <?php if ($viewVersion): ?>
             <div class="version-viewer">
                 <div class="version-viewer-header">
-                    <h2>Version <?= $viewVersion['version_number'] ?></h2>
+                    <h2>v<?= htmlspecialchars($viewVersion['version_label'] ?: $viewVersion['version_number']) ?></h2>
                     <span class="version-date"><?= htmlspecialchars($viewVersion['created_at']) ?></span>
                     <?php if ($viewVersion['notes']): ?>
                         <span class="version-notes"><?= htmlspecialchars($viewVersion['notes']) ?></span>
@@ -113,10 +96,10 @@ function nl2p_version($text) {
                 <?php $snap = json_decode($viewVersion['snapshot'], true); ?>
                 <div class="version-content">
                     <h3>Persona</h3>
-                    <?= nl2p_version(isset($snap['sections']['persona']['content']) ? $snap['sections']['persona']['content'] : '') ?>
+                    <?= nl2p(isset($snap['sections']['persona']['content']) ? $snap['sections']['persona']['content'] : '') ?>
 
                     <h3>Context & Learning Plan</h3>
-                    <?= nl2p_version(isset($snap['sections']['context_learning_plan']['content']) ? $snap['sections']['context_learning_plan']['content'] : '') ?>
+                    <?= nl2p(isset($snap['sections']['context_learning_plan']['content']) ? $snap['sections']['context_learning_plan']['content'] : '') ?>
 
                     <?php if (!empty($snap['profiles'])): ?>
                         <h3>Competence Profile</h3>
@@ -166,15 +149,15 @@ function nl2p_version($text) {
                         <h3>Sprint Retrospectives</h3>
                         <?php foreach ($snap['sprints'] as $s): ?>
                             <h4>Sprint <?= $s['sprint_number'] ?></h4>
-                            <?= nl2p_version($s['content']) ?>
+                            <?= nl2p($s['content']) ?>
                         <?php endforeach; ?>
                     <?php endif; ?>
 
                     <h3>Evaluation and Reflection</h3>
-                    <?= nl2p_version(isset($snap['sections']['evaluation_reflection']['content']) ? $snap['sections']['evaluation_reflection']['content'] : '') ?>
+                    <?= nl2p(isset($snap['sections']['evaluation_reflection']['content']) ? $snap['sections']['evaluation_reflection']['content'] : '') ?>
 
                     <h3>Feedpulse</h3>
-                    <?= nl2p_version(isset($snap['sections']['feedpulse']['content']) ? $snap['sections']['feedpulse']['content'] : '') ?>
+                    <?= nl2p(isset($snap['sections']['feedpulse']['content']) ? $snap['sections']['feedpulse']['content'] : '') ?>
                 </div>
             </div>
         <?php else: ?>
@@ -182,14 +165,14 @@ function nl2p_version($text) {
             <?php if (empty($versions)): ?>
                 <div class="empty-state">
                     <p>No versions saved yet.</p>
-                    <p>Go to <a href="edit.php">Edit</a> and click "Save & Create Version" to snapshot your document.</p>
+                    <p>Go to <a href="edit.php">Edit</a> and save your document to create a version snapshot.</p>
                 </div>
             <?php else: ?>
                 <div class="version-list">
                     <?php foreach ($versions as $v): ?>
                     <div class="version-card">
                         <div class="version-card-header">
-                            <h3>Version <?= $v['version_number'] ?></h3>
+                            <h3>v<?= htmlspecialchars($v['version_label'] ?: $v['version_number']) ?></h3>
                             <span class="version-date"><?= htmlspecialchars($v['created_at']) ?></span>
                         </div>
                         <?php if ($v['notes']): ?>
